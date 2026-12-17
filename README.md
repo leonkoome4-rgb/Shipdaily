@@ -8,7 +8,7 @@ asks you to approve it on Telegram, then makes a vertical demo video ready for T
  Reddit      Claude     Claude    phone screenshots    ✅ 🔁 ❌         1080x1920
  StackOverflow          one file  auto design checks   (or type
  Hacker News                      Claude critic        feedback)
- GitHub                           fix loop (x2)
+ GitHub, DEV.to                   fix loop (x2)
 ```
 
 ## Setup (once)
@@ -20,6 +20,10 @@ It copies your Claude key from `../forex-bot/.env`, installs everything and runs
 **Phone approvals (recommended):** make a bot with @BotFather in Telegram, put `TELEGRAM_TOKEN=...` in `.env`,
 message your bot "hi", then run `python3 telegram.py setup`.
 Without Telegram it asks you in Terminal instead.
+
+**Reddit posts (optional, free):** Reddit blocks anonymous scripts. Go to reddit.com/prefs/apps →
+"create another app" → pick **script**, name it shipdaily, redirect uri `http://localhost`. Copy the id
+(under the app name) and the secret into `.env` as `REDDIT_CLIENT_ID=` and `REDDIT_CLIENT_SECRET=`.
 
 **Live links (optional):** put a Vercel token in `.env` as `VERCEL_TOKEN=...`
 (vercel.com → Account Settings → Tokens). Each site goes live at `https://shipdaily-<name>.vercel.app`.

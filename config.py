@@ -15,6 +15,8 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 VERCEL_TOKEN = os.getenv("VERCEL_TOKEN", "").strip()             # optional: live preview links
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()             # optional: more GitHub searches
+REDDIT_CLIENT_ID = os.getenv("REDDIT_CLIENT_ID", "").strip()     # optional: Reddit blocks anonymous scripts
+REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "").strip()
 
 ACCENT = os.getenv("SHIPDAILY_ACCENT", "")                           # empty = let each site pick its own
 MIN_QUALITY = float(os.getenv("SHIPDAILY_MIN_QUALITY", "7"))        # review score a site needs (out of 10)
