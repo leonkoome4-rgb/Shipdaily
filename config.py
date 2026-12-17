@@ -21,6 +21,7 @@ REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "").strip()
 ACCENT = os.getenv("SHIPDAILY_ACCENT", "")                           # empty = let each site pick its own
 MIN_QUALITY = float(os.getenv("SHIPDAILY_MIN_QUALITY", "7"))        # review score a site needs (out of 10)
 MAX_FIX_ROUNDS = int(os.getenv("SHIPDAILY_MAX_FIX_ROUNDS", "2"))
+DEBUG_DIR = None                                                 # set per run: saves Claude's raw replies
 MOCK = os.getenv("SHIPDAILY_MOCK", "") == "1"                       # offline test mode (no API calls)
 
 DATA = ROOT / "data"

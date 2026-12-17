@@ -34,7 +34,7 @@ Also write the demo script that will be filmed on a phone (390px wide) for a 15-
   {{"do":"scroll","to":"#id"}}, {{"do":"scroll","bottom":true}}, {{"do":"wait","ms":1000}}.
 - Only use #ids that exist in your HTML.
 
-Reply in EXACTLY this format, nothing else:
+Keep the page focused: under 600 lines. Reply in EXACTLY this format, nothing else:
 ```html
 <!DOCTYPE html> ... the whole page ...
 ```
@@ -80,26 +80,33 @@ Judge it like you'd judge something a friend built. Reply with JSON only:
 
 
 def parse(text):
-    m_html = re.search(r"```html\s*([\s\S]*?)```", text)
-    m_json = re.search(r"```json\s*([\s\S]*?)```", text)
-    if not m_html or not m_json:
-        raise ValueError("reply missing ```html or ```json block")
-    meta = llm.extract_json(m_json.group(1))
-    html = m_html.group(1).strip()
-    if "<html" not in html.lower():
-        raise ValueError("html block is not a full page")
+    """Find the page and the meta JSON however Claude wrapped them (fences, tags or nothing)."""
+    m = re.search(r"<!DOCTYPE html[\s\S]*?</html>", text, re.I) or re.search(r"<html[\s\S]*?</html>", text, re.I)
+    if not m:
+        raise ValueError("no complete <html>...</html> page in the reply")
+    html = m.group(0).strip()
+    rest = text[m.end():]
+    jm = re.search(r"```json\s*([\s\S]*?)```", rest)
+    try:
+        meta = llm.extract_json(jm.group(1) if jm else rest)
+    except ValueError:
+        raise ValueError("no meta JSON after the page")
+    if not isinstance(meta, dict) or "steps" not in meta:
+        raise ValueError("meta JSON has no demo steps")
     return html, meta
 
 
 def generate(prompt, kind):
-    for attempt in range(2):
-        text = llm.ask(prompt, kind=kind, system=SYSTEM, max_tokens=16000, want_json=False)
+    for attempt in range(3):
+        text = llm.ask(prompt, kind=kind, system=SYSTEM, max_tokens=24000, want_json=False)
         try:
             return parse(text)
         except ValueError as e:
             print(f"   reply malformed ({e}), retrying")
-            prompt += "\n\nYour last reply was malformed. Use exactly one ```html block and one ```json block."
-    raise RuntimeError("Claude didn't return a usable page twice in a row")
+            prompt += ("\n\nYour last reply couldn't be read: " + str(e) + ". Put the full page first "
+                       "(from <!DOCTYPE html> to </html>), then the ```json meta block. Keep the page under 600 lines.")
+    raise RuntimeError("Claude didn't return a usable page 3 times in a row. "
+                       "Its last reply is saved in the run folder as last_build.txt / last_fix.txt")
 
 
 def review(problem, shots):
@@ -108,6 +115,7 @@ def review(problem, shots):
 
 def build(problem, out_dir: Path, feedback=""):
     out_dir.mkdir(parents=True, exist_ok=True)
+    C.DEBUG_DIR = out_dir
     extra = f"THE OWNER ASKED FOR THESE CHANGES: {feedback}\n" if feedback else ""
     print("🛠  Writing the site ...")
     html, meta = generate(BUILD.format(problem=problem["problem"], who=problem.get("who", "Kenyan developers"),
