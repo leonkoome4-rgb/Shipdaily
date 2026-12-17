@@ -1,0 +1,134 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate Floor: what to charge per hour</title>
+<style>
+  :root { --ink:#1c1917; --muted:#57534e; --line:#e7e5e4; --bg:#fafaf9; --accent:#0f766e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); }
+  main { max-width:480px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; font-weight:700; margin:4px 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  form { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  label { display:block; font-weight:600; font-size:15px; margin:0 0 6px; }
+  .hint { display:block; font-weight:400; color:var(--muted); font-size:14px; }
+  .field { margin-bottom:14px; }
+  input, select { width:100%; height:46px; padding:0 12px; font:inherit; color:var(--ink); background:#fff;
+                  border:1px solid #d6d3d1; border-radius:6px; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { height:48px; border-radius:6px; border:0; font:inherit; font-weight:650; cursor:pointer; }
+  #calc { width:100%; background:var(--accent); color:#fff; }
+  #result { margin-top:16px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; display:none; }
+  #result.on { display:block; }
+  .big { font-size:32px; font-weight:750; color:var(--accent); font-variant-numeric:tabular-nums; margin:2px 0; }
+  .line { display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--line);
+          font-variant-numeric:tabular-nums; }
+  .line span:first-child { color:var(--muted); }
+  #copy { width:100%; margin-top:12px; background:#fff; color:var(--ink); border:1px solid #d6d3d1; }
+  section { margin-top:26px; }
+  h2 { font-size:18px; margin:0 0 8px; }
+  p, li { color:#292524; }
+  ul { padding-left:20px; margin:0; }
+  li { margin-bottom:6px; }
+  .note { font-size:14px; color:var(--muted); margin-top:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What should I charge per hour?</h1>
+  <p class="sub">Start from what you need each month, not from the lowest bid on Upwork.</p>
+
+  <form id="form" onsubmit="return false">
+    <div class="field">
+      <label for="target">Monthly take-home you need (KES)</label>
+      <input id="target" inputmode="numeric" placeholder="e.g. 120,000">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="hours">Billable hrs / week <span class="hint">not hours worked</span></label>
+        <select id="hours"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select>
+      </div>
+      <div class="field">
+        <label for="costs">Monthly costs (KES) <span class="hint">internet, power, tools</span></label>
+        <input id="costs" inputmode="numeric" value="8,000">
+      </div>
+    </div>
+    <button id="calc" type="button">Calculate my rate</button>
+  </form>
+
+  <div id="result" aria-live="polite">
+    <div>Your floor rate</div>
+    <div class="big" id="kes">KES 0 / hr</div>
+    <div class="line"><span>In dollars (KES 129 = $1)</span><span id="usd">$0</span></div>
+    <div class="line"><span>Half-day job (4 hrs)</span><span id="half">KES 0</span></div>
+    <div class="line"><span>Small website (25 hrs)</span><span id="site">KES 0</span></div>
+    <button id="copy" type="button">Copy rate summary</button>
+  </div>
+
+  <section>
+    <h2>How it's worked out</h2>
+    <p>(Take-home + costs) ÷ 0.7 to cover tax and unpaid weeks, then divided by billable hours in a month
+       (hours per week × 4.33).</p>
+  </section>
+  <section>
+    <h2>Where devs lose money</h2>
+    <ul>
+      <li>Counting meetings, revisions and M-Pesa follow-ups as free time.</li>
+      <li>Quoting in KES on dollar platforms after the platform fee.</li>
+      <li>No deposit: ask for 30–50% before you start.</li>
+    </ul>
+  </section>
+  <p class="note">Rough guide, not tax advice. Check KRA rates for your own situation.</p>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const num = v => +String(v).replace(/[^0-9.]/g, '') || 0;
+  const fmt = n => 'KES ' + Math.round(n).toLocaleString('en-KE');
+  try { const s = JSON.parse(localStorage.getItem('ratefloor') || '{}');
+        if (s.target) $('target').value = s.target; if (s.costs) $('costs').value = s.costs; } catch (e) {}
+  $('calc').addEventListener('click', () => {
+    const need = num($('target').value), costs = num($('costs').value), hrs = num($('hours').value) * 4.33;
+    if (!need) { $('target').focus(); return; }
+    const rate = (need + costs) / 0.7 / hrs;
+    $('kes').textContent = fmt(rate) + ' / hr';
+    $('usd').textContent = '$' + (rate / 129).toFixed(1) + ' / hr';
+    $('half').textContent = fmt(rate * 4);
+    $('site').textContent = fmt(rate * 25);
+    $('result').classList.add('on');
+    try { localStorage.setItem('ratefloor', JSON.stringify({target: $('target').value, costs: $('costs').value})); } catch (e) {}
+  });
+  $('copy').addEventListener('click', () => {
+    const t = `My rate: ${$('kes').textContent} (${$('usd').textContent}). Half-day: ${$('half').textContent}.`;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {});
+    $('copy').textContent = 'Copied';
+    setTimeout(() => $('copy').textContent = 'Copy rate summary', 1500);
+  });
+</script>
+</body>
+</html>
+```
+```json
+{"name": "Rate Floor",
+ "accent": "#0f766e",
+ "hook": "Kenyan devs keep undercharging freelance clients",
+ "steps": [
+  {"do": "caption", "text": "What should a Kenyan dev charge?", "ms": 1500},
+  {"do": "caption", "text": "Start with what you need a month"},
+  {"do": "type", "sel": "#target", "text": "120000", "ms": 300},
+  {"do": "caption", "text": "Only count hours you can bill"},
+  {"do": "select", "sel": "#hours", "value": "20", "ms": 400},
+  {"do": "click", "sel": "#calc", "ms": 300},
+  {"do": "scroll", "to": "#result", "ms": 900},
+  {"do": "caption", "text": "That's your floor. Never go below it", "ms": 2000},
+  {"do": "scroll", "to": "h2", "ms": 900},
+  {"do": "caption", "text": "And here's how it's worked out", "ms": 1600},
+  {"do": "caption", "text": ""}
+ ],
+ "post_caption": "Kenyan devs: stop pricing from the cheapest Upwork bid. Put in what you need a month and get your floor rate.",
+ "hashtags": ["#kenyandevs", "#freelancekenya", "#nairobitech", "#webdev", "#buildinpublic"]}
+```

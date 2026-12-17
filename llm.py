@@ -1,0 +1,85 @@
+"""Claude calls with JSON parsing, retries and an offline mock mode (SHIPDAILY_MOCK=1 uses tests/fixtures)."""
+import base64
+import json
+import re
+import time
+
+import config as C
+
+_client = None
+USAGE = {"in": 0, "out": 0}
+
+
+def _get():
+    global _client
+    if _client is None:
+        if not C.ANTHROPIC_API_KEY:
+            raise SystemExit("ANTHROPIC_API_KEY missing in .env (run ./setup.sh to copy it from forex-bot).")
+        import anthropic
+        _client = anthropic.Anthropic(api_key=C.ANTHROPIC_API_KEY)
+    return _client
+
+
+def extract_json(text):
+    """Pull the first JSON object/array out of a reply, even if wrapped in ``` or prose."""
+    text = re.sub(r"```(?:json)?", "", text)
+    starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
+    if not starts:
+        raise ValueError("no JSON in reply")
+    start = min(starts)
+    opener = text[start]
+    closer = "}" if opener == "{" else "]"
+    depth, in_str, esc = 0, False, False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_str:
+            esc = (ch == "\\" and not esc)
+            if ch == '"' and not esc:
+                in_str = False
+            elif ch != "\\":
+                esc = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == opener:
+            depth += 1
+        elif ch == closer:
+            depth -= 1
+            if depth == 0:
+                return json.loads(text[start:i + 1])
+    raise ValueError("unterminated JSON in reply")
+
+
+def ask(prompt, *, kind, system="", model=None, max_tokens=8000, images=(), want_json=True):
+    """kind names the call (used for mock fixtures and logs)."""
+    if C.MOCK:
+        raw = (C.ROOT / "tests" / "fixtures" / f"{kind}.txt").read_text()
+        return extract_json(raw) if want_json else raw
+    content = []
+    for img in images:
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                                     "data": base64.b64encode(open(img, "rb").read()).decode()}})
+    content.append({"type": "text", "text": prompt})
+    last = None
+    for attempt in range(3):
+        try:
+            kw = dict(model=model or C.MODEL, max_tokens=max_tokens, messages=[{"role": "user", "content": content}])
+            if system:
+                kw["system"] = system
+            msg = _get().messages.create(**kw)
+            USAGE["in"] += msg.usage.input_tokens
+            USAGE["out"] += msg.usage.output_tokens
+            text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+            return extract_json(text) if want_json else text
+        except (ValueError, json.JSONDecodeError) as e:
+            last = e
+            content[-1] = {"type": "text", "text": prompt + "\n\nIMPORTANT: reply with valid JSON only."}
+        except Exception as e:                      # rate limit / overload: back off and retry
+            last = e
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"Claude call '{kind}' failed: {last}")
+
+
+def cost_estimate():
+    """Rough USD cost of this run (Sonnet-class prices; Haiku calls make it lower)."""
+    return USAGE["in"] / 1e6 * 3 + USAGE["out"] / 1e6 * 15

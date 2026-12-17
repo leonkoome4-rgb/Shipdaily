@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RateCheck KE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { padding: 28px 22px 34px; background: linear-gradient(135deg, #059669, #0ea5e9); color: #fff; }
+  header h1 { font-size: 28px; line-height: 1.15; }
+  header p { margin-top: 10px; opacity: .9; font-size: 15px; }
+  main { padding: 22px; }
+  .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+  label { display: block; font-size: 13px; color: #94a3b8; margin: 12px 0 6px; }
+  input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155;
+                  background: #0f172a; color: #fff; font-size: 16px; }
+  button { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 12px; font-size: 16px;
+           font-weight: 700; background: #10b981; color: #052e1c; }
+  .result { display: none; text-align: center; }
+  .result.show { display: block; }
+  .big { font-size: 34px; font-weight: 800; color: #34d399; margin: 6px 0; }
+  h2 { font-size: 18px; margin-bottom: 10px; }
+  li { margin: 8px 0 8px 18px; color: #cbd5e1; }
+  footer { text-align: center; color: #64748b; font-size: 13px; padding: 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stop undercharging<br>for freelance code.</h1>
+  <p>RateCheck KE turns your monthly target into an hourly rate, in KES and USD.</p>
+</header>
+<main>
+  <div class="card">
+    <label for="target">Monthly income you need (KES)</label>
+    <input id="target" type="number" placeholder="e.g. 120000">
+    <label for="hours">Billable hours per week</label>
+    <select id="hours"><option>15</option><option selected>20</option><option>30</option></select>
+    <button id="go">Calculate my rate</button>
+  </div>
+  <div class="card result" id="result">
+    <div>Charge at least</div>
+    <div class="big" id="kes">KES 0 / hr</div>
+    <div id="usd">≈ $0 / hr</div>
+  </div>
+  <div class="card">
+    <h2>Why devs undercharge</h2>
+    <ul>
+      <li>Pricing by the hour you work, not the hours you can bill</li>
+      <li>Forgetting tax, internet and laptop costs</li>
+      <li>Matching the cheapest bid on job boards</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>What's included</h2>
+    <ul>
+      <li>15% buffer for tax and tools</li>
+      <li>Live KES → USD conversion</li>
+      <li>Works offline on your phone</li>
+    </ul>
+  </div>
+</main>
+<footer>Built for Kenyan developers · RateCheck KE</footer>
+<script>
+  document.getElementById('go').onclick = () => {
+    const target = +document.getElementById('target').value || 0;
+    const hrs = +document.getElementById('hours').value * 4.33;
+    const kes = Math.round(target * 1.15 / hrs);
+    document.getElementById('kes').textContent = 'KES ' + kes.toLocaleString() + ' / hr';
+    document.getElementById('usd').textContent = '≈ $' + (kes / 129).toFixed(1) + ' / hr';
+    document.getElementById('result').classList.add('show');
+  };
+</script>
+</body>
+</html>

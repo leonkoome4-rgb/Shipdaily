@@ -1,0 +1,2 @@
+{"score": 8, "looks_ai_generated": false, "ai_tells": [], "useful": 8,
+ "must_fix": ["Show an example value in the costs field hint"]}

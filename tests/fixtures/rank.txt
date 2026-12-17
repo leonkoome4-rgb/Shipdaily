@@ -1,0 +1,11 @@
+{"problems": [
+ {"id": "freelance-rate", "problem": "Kenyan devs don't know what to charge freelance clients",
+  "who": "junior freelance devs", "quote": "I charged 15k for a whole website",
+  "evidence": ["https://www.reddit.com/r/Kenya/comments/aaa"],
+  "fix_idea": "Rate calculator from monthly target, billable hours and costs", "why_now": "January is client-hunting season",
+  "scores": {"pain": 4, "frequency": 4, "buildable": 5, "demoable": 5, "kenya": 4}},
+ {"id": "daraja-callback", "problem": "Daraja STK push callbacks silently fail",
+  "who": "devs integrating M-Pesa", "quote": "callback url not hit",
+  "evidence": ["https://stackoverflow.com/q/1"], "fix_idea": "Callback checklist and response decoder", "why_now": "",
+  "scores": {"pain": 5, "frequency": 4, "buildable": 3, "demoable": 3, "kenya": 5}}
+]}

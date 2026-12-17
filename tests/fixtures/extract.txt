@@ -1,0 +1,8 @@
+{"problems": [
+ {"problem": "I never know what to charge freelance clients, I end up copying the cheapest Upwork bid",
+  "evidence": ["https://www.reddit.com/r/Kenya/comments/aaa"], "quote": "I charged 15k for a whole website",
+  "fix_idea": "Rate calculator from monthly target, billable hours and costs, in KES and USD", "kenya_specific": true},
+ {"problem": "Daraja STK push callback never arrives and I can't tell why",
+  "evidence": ["https://stackoverflow.com/q/1"], "quote": "callback url not hit",
+  "fix_idea": "Callback URL checklist and payload decoder for Daraja responses", "kenya_specific": true}
+]}
